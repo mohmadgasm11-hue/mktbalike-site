@@ -150,6 +150,11 @@ textarea{border:1px solid #9AA5B1;border-radius:6px;padding:10px;font:inherit;fo
 <label class="btn" style="padding:10px 20px;display:inline-flex;align-items:center">اختر صورة<input type="file" id="photoIn" accept="image/*" class="hide"></label>
 <span class="hint" id="photoName"></span>
 </div>
+<div class="hide" id="photoBgBox" style="display:flex;flex-direction:column;gap:4px;margin-top:6px">
+<div class="q" style="font-size:15px">خلفية الصورة</div>
+<p class="hint">تُغيَّر الخلفية فقط، ولا تتغيّر ملامح الوجه أبداً.</p>
+<div data-radio="photoBg" data-opts="كما هي|خلفية بيضاء"></div>
+</div>
 </div>
 
 <div class="card" data-k="improve">
@@ -248,6 +253,8 @@ function changed(k) {
   if (k === 'prof') $('#profBox').classList.toggle('hide', S.prof !== 'أكتبها بنفسي');
   BLOCKS.forEach(function (b) { if (k === b[0]) $('#' + k + 'Box').classList.toggle('hide', S[k] !== 'نعم'); });
   if (k === 'photo') $('#photoBox').classList.toggle('hide', S.photo !== 'نعم، أرفق صورتي');
+  if (k === 'photo') $('#photoBgBox').classList.toggle('hide', S.photo !== 'نعم، أرفق صورتي');
+  if (k === 'photoBg') { var pc = document.querySelector('[data-k=photo]'); if (pc) pc.classList.remove('bad'); }
   var card = document.querySelector('[data-k="' + k + '"]'); if (card) card.classList.remove('bad');
 }
 
@@ -275,7 +282,7 @@ function collect() {
   var nat = val('nationality') === 'other' ? val('natOther') : val('nationality');
   var d = {lang: S.lang || '', tpl: S.tpl || '', color: S.color, name: val('name'), nameEn: val('nameEn'), title: val('title'),
     phone: val('phone'), city: val('city'), email: val('email'), birth: val('birth'), marital: val('marital'), nationality: nat,
-    prof: S.prof || '', profText: val('profText'), edu: val('edu'), photo: S.photo || '', improve: S.improve || '', notes: val('notes'), confirm: S.confirm || ''};
+    prof: S.prof || '', profText: val('profText'), edu: val('edu'), photo: S.photo || '', photoBg: S.photo === 'نعم، أرفق صورتي' ? (S.photoBg || '') : '', improve: S.improve || '', notes: val('notes'), confirm: S.confirm || ''};
   BLOCKS.forEach(function (b) { d[b[0]] = S[b[0]] || ''; d[b[0] + 'Text'] = S[b[0]] === 'نعم' ? val(b[0] + 'Text') : ''; });
   return d;
 }
@@ -287,6 +294,7 @@ function check(d) {
   if (d.prof === 'أكتبها بنفسي' && !d.profText) bad.push('profText');
   BLOCKS.forEach(function (b) { if (!d[b[0]]) bad.push(b[0]); else if (d[b[0]] === 'نعم' && !d[b[0] + 'Text']) bad.push(b[0] + 'Text'); });
   if (d.photo === 'نعم، أرفق صورتي' && !photo) bad.push('photo');
+  if (d.photo === 'نعم، أرفق صورتي' && !d.photoBg) bad.push('photo');
   if (d.phone && !/^[0-9+\s-]{7,16}$/.test(d.phone)) bad.push('phone');
   return bad;
 }
