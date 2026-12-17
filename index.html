@@ -56,6 +56,12 @@ textarea{border:1px solid #9AA5B1;border-radius:6px;padding:10px;font:inherit;fo
 .photo{display:flex;align-items:center;gap:14px}
 .photo img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
 :focus-visible{outline:3px solid #5B8DB8;outline-offset:2px}
+.tplw{position:relative}
+.zoom{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(46,62,80,.85);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.lb{position:fixed;inset:0;background:rgba(20,27,35,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;z-index:50}
+.lb img{max-width:100%;max-height:78vh;border-radius:6px;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.4)}
+.lb .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lb .ghost{background:#fff;color:#2E3E50}
 </style>
 </head>
 <body>
@@ -189,11 +195,18 @@ textarea{border:1px solid #9AA5B1;border-radius:6px;padding:10px;font:inherit;fo
 <button class="opt" type="button" onclick="location.hash='';location.reload()" style="color:var(--acc);font-weight:600">طلب جديد</button>
 </div>
 
+<div class="lb hide" id="lb" role="dialog" aria-modal="true" aria-label="معاينة القالب">
+<img id="lbImg" alt="">
+<div class="row2">
+<button class="btn" type="button" id="lbPick">اختيار هذا القالب</button>
+<button class="btn ghost" type="button" id="lbClose">إغلاق</button>
+</div>
+</div>
 </div>
 
 <script>
 var SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbz2NIivFanoThqVYLxcFtySfj2ymij_kMbL8xWKoKVoFJXCL852WNn3nd9XJGUUqj4iWw/exec'; // empty = preview (no sending)
-var TPLS = [["1", "رسمي", "img/thumbs/1-formal-ar.jpg", "img/thumbs/1-formal-en.jpg"], ["2", "عصري", "img/thumbs/2-modern-ar.jpg", "img/thumbs/2-modern-en.jpg"], ["3", "مبسّط", "img/thumbs/3-minimal-ar.jpg", "img/thumbs/3-minimal-en.jpg"], ["4", "مختصر", "img/thumbs/4-short-ar.jpg", "img/thumbs/4-short-en.jpg"], ["5", "رأس داكن", "img/thumbs/5-band-ar.jpg", "img/thumbs/5-band-en.jpg"], ["6", "جانبي هادئ", "img/thumbs/6-soft-ar.jpg", "img/thumbs/6-soft-en.jpg"], ["7", "أشرطة المهارات", "img/thumbs/7-bold-ar.jpg", "img/thumbs/7-bold-en.jpg"], ["8", "أبيض بخط فاصل", "img/thumbs/8-clean-ar.jpg", "img/thumbs/8-clean-en.jpg"], ["9", "خط زمني فاتح", "img/thumbs/9-timeline-ar.jpg", "img/thumbs/9-timeline-en.jpg"], ["10", "خط زمني داكن", "img/thumbs/10-timeline-dark-ar.jpg", "img/thumbs/10-timeline-dark-en.jpg"], ["11", "دوائر اللغات", "img/thumbs/11-isabella-ar.jpg", "img/thumbs/11-isabella-en.jpg"], ["12", "صناديق", "img/thumbs/12-lucky-ar.jpg", "img/thumbs/12-lucky-en.jpg"], ["13", "جانبي أزرق", "img/thumbs/13-mariana-ar.jpg", "img/thumbs/13-mariana-en.jpg"]]; // [[num, name, arThumb, enThumb], ...]
+var TPLS = [["1", "رسمي", "img/thumbs/1-formal-ar.jpg", "img/thumbs/1-formal-en.jpg", "img/large/1-formal-ar.jpg", "img/large/1-formal-en.jpg"], ["2", "عصري", "img/thumbs/2-modern-ar.jpg", "img/thumbs/2-modern-en.jpg", "img/large/2-modern-ar.jpg", "img/large/2-modern-en.jpg"], ["3", "مبسّط", "img/thumbs/3-minimal-ar.jpg", "img/thumbs/3-minimal-en.jpg", "img/large/3-minimal-ar.jpg", "img/large/3-minimal-en.jpg"], ["4", "مختصر", "img/thumbs/4-short-ar.jpg", "img/thumbs/4-short-en.jpg", "img/large/4-short-ar.jpg", "img/large/4-short-en.jpg"], ["5", "رأس داكن", "img/thumbs/5-band-ar.jpg", "img/thumbs/5-band-en.jpg", "img/large/5-band-ar.jpg", "img/large/5-band-en.jpg"], ["6", "جانبي هادئ", "img/thumbs/6-soft-ar.jpg", "img/thumbs/6-soft-en.jpg", "img/large/6-soft-ar.jpg", "img/large/6-soft-en.jpg"], ["7", "أشرطة المهارات", "img/thumbs/7-bold-ar.jpg", "img/thumbs/7-bold-en.jpg", "img/large/7-bold-ar.jpg", "img/large/7-bold-en.jpg"], ["8", "أبيض بخط فاصل", "img/thumbs/8-clean-ar.jpg", "img/thumbs/8-clean-en.jpg", "img/large/8-clean-ar.jpg", "img/large/8-clean-en.jpg"], ["9", "خط زمني فاتح", "img/thumbs/9-timeline-ar.jpg", "img/thumbs/9-timeline-en.jpg", "img/large/9-timeline-ar.jpg", "img/large/9-timeline-en.jpg"], ["10", "خط زمني داكن", "img/thumbs/10-timeline-dark-ar.jpg", "img/thumbs/10-timeline-dark-en.jpg", "img/large/10-timeline-dark-ar.jpg", "img/large/10-timeline-dark-en.jpg"], ["11", "دوائر اللغات", "img/thumbs/11-isabella-ar.jpg", "img/thumbs/11-isabella-en.jpg", "img/large/11-isabella-ar.jpg", "img/large/11-isabella-en.jpg"], ["12", "صناديق", "img/thumbs/12-lucky-ar.jpg", "img/thumbs/12-lucky-en.jpg", "img/large/12-lucky-ar.jpg", "img/large/12-lucky-en.jpg"], ["13", "جانبي أزرق", "img/thumbs/13-mariana-ar.jpg", "img/thumbs/13-mariana-en.jpg", "img/large/13-mariana-ar.jpg", "img/large/13-mariana-en.jpg"]]; // [[num, name, arThumb, enThumb, arLarge, enLarge], ...]
 var COLORS = [['','لون القالب الأصلي','linear-gradient(135deg,#2E3E50 50%,#5B8DB8 50%)'],['#2E3E50','رمادي مزرق'],['#2F4A68','كحلي هادئ'],['#5B8DB8','أزرق فولاذي'],['#3F7F7A','تركوازي هادئ'],['#3E6A7A','أزرق مخضر'],['#46525E','رمادي فحمي']];
 var BLOCKS = [
  ['exp','هل لديك خبرات عمل؟','كل خبرة في سطر: المسمى – جهة العمل – من سنة إلى سنة – ماذا كنت تعمل','مثال: محاسب – شركة النور للتجارة – 2022 إلى الآن – إعداد القوائم المالية'],
@@ -236,6 +249,10 @@ function build() {
   });
   $('[name=nationality]').onchange = function () { $('#natOtherBox').classList.toggle('hide', this.value !== 'other'); };
   $('#photoIn').onchange = pickPhoto;
+  $('#lbClose').onclick = closeLb;
+  $('#lbPick').onclick = function () { pickTpl(lbTpl); closeLb(); };
+  $('#lb').onclick = function (e) { if (e.target === this) closeLb(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); });
   document.querySelectorAll('input,textarea,select').forEach(function (e) { e.addEventListener('input', function () { var c = e.closest('.card'); if (c) c.classList.remove('bad'); }); });
 }
 
@@ -245,9 +262,12 @@ function changed(k) {
     $('#nameEnBox').classList.toggle('hide', !en);
     $('#tplHint').classList.add('hide'); g.classList.remove('hide'); g.innerHTML = '';
     TPLS.forEach(function (t) {
+      var w = el('div', {'class': 'tplw'});
       var b = el('button', {type: 'button', 'class': 'tpl', 'aria-pressed': String(S.tpl === t[0])}, '<img alt="" src="' + (en ? t[3] : t[2]) + '"><span>' + t[0] + '. ' + t[1] + '</span>');
-      b.onclick = function () { g.querySelectorAll('.tpl').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); S.tpl = t[0]; changed('tpl'); };
-      g.appendChild(b);
+      b.onclick = function () { pickTpl(t[0]); };
+      var z = el('button', {type: 'button', 'class': 'zoom', 'aria-label': 'تكبير القالب ' + t[0]}, '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg>');
+      z.onclick = function () { openLb(t, en); };
+      w.appendChild(b); w.appendChild(z); g.appendChild(w);
     });
   }
   if (k === 'prof') $('#profBox').classList.toggle('hide', S.prof !== 'أكتبها بنفسي');
@@ -257,6 +277,17 @@ function changed(k) {
   if (k === 'photoBg') { var pc = document.querySelector('[data-k=photo]'); if (pc) pc.classList.remove('bad'); }
   var card = document.querySelector('[data-k="' + k + '"]'); if (card) card.classList.remove('bad');
 }
+
+function pickTpl(n) {
+  document.querySelectorAll('#tpls .tpl').forEach(function (x, i) { x.setAttribute('aria-pressed', String(TPLS[i][0] === n)); });
+  S.tpl = n; changed('tpl');
+}
+var lbTpl = null;
+function openLb(t, en) {
+  lbTpl = t[0]; $('#lbImg').src = en ? t[5] : t[4]; $('#lbImg').alt = 'القالب ' + t[0] + '. ' + t[1];
+  $('#lb').classList.remove('hide'); $('#lbClose').focus();
+}
+function closeLb() { $('#lb').classList.add('hide'); }
 
 function pickPhoto() {
   var f = this.files && this.files[0]; if (!f) return;
