@@ -86,6 +86,7 @@ textarea{border:1px solid #9AA5B1;border-radius:6px;padding:10px;font:inherit;fo
 .xsoc a:hover svg{fill:#fff}
 .xh h1{font-size:clamp(22px,6.6vw,28px);line-height:1.4;font-weight:800;margin:12px 20px 0;text-wrap:balance}
 .xh .xp{margin:0 20px;color:#D9D6D0;font-size:15px;line-height:1.75}
+.xpr{display:block;color:#E3BE46;font-weight:700}
 .xst{position:relative;height:270px;margin-top:8px;overflow:hidden;overflow:clip;perspective:900px;touch-action:pan-y}
 .xdisc{position:absolute;left:50%;bottom:-170px;width:430px;height:430px;margin-left:-215px;border-radius:50%;background:color-mix(in oklab,var(--c),#fff 22%);transition:background .5s}
 .xs{position:absolute;left:50%;top:0;width:176px;height:249px;margin-left:-88px;padding:0;font-family:inherit;border:0;border-radius:3px;background:#fff;box-shadow:0 10px 26px rgba(0,0,0,.38);cursor:pointer;transition:transform .6s cubic-bezier(.2,.8,.25,1)}
@@ -332,7 +333,8 @@ body.hm{--bg:#E9E7E2}
 </div>
 
 <div class="card" data-k="confirm">
-<div class="q">تأكيد الطلب <span class="r">*</span></div>
+<div class="price" id="cvPrice"></div>
+<div class="q">هل توافق على السعر وتريد إرسال الطلب؟ <span class="r">*</span></div>
 <p class="hint">راجع معلوماتك قبل الإرسال. الطلب لا يُنفّذ إلا إذا اخترت «موافق، أرسل الطلب».</p>
 <div data-radio="confirm" data-opts="موافق، أرسل الطلب|إلغاء الطلب"></div>
 </div>
@@ -385,6 +387,11 @@ body.hm{--bg:#E9E7E2}
 <div class="pics" id="exFiles"></div>
 <div><label class="btn sm" id="exAdd">إرفاق صور<input type="file" id="exIn" accept="image/*,application/pdf" class="hide" multiple></label></div>
 <p class="err hide" id="exFileErr" role="alert"></p>
+</div>
+
+<div class="card">
+<div class="price" id="exPrice"></div>
+<p class="hint">السعر واحد لكل المواد. إذا أرسلت أكثر من نموذج، يُحسب السعر لكل نموذج.</p>
 </div>
 
 <p class="err hide" id="exErr" role="alert"></p>
@@ -529,6 +536,7 @@ body.hm{--bg:#E9E7E2}
 
 <script>
 var SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbz2NIivFanoThqVYLxcFtySfj2ymij_kMbL8xWKoKVoFJXCL852WNn3nd9XJGUUqj4iWw/exec'; // empty = preview (no sending)
+var SPRICES = {"cv": 5000, "exam": 3000}; // {cv: 5000, exam: 3000 for one paper}
 var RPRICES = {"normal": {"1": 3000, "2": 4000, "3": 5000, "4": 5000, "5": 5000, "6": 6000, "7": 7000, "8": 8000, "9": 8000, "10": 8000}, "precise": {"1": 5000, "2": 6000, "3": 8000, "4": 8000, "5": 8000, "6": 9000, "7": 10000, "8": 11000, "9": 11000, "10": 11000}, "cover": 1500}; // {normal: {1: 3000, ...}, precise: {...}, cover: 1500}
 var TPLS = [["1", "رسمي", "img/thumbs/1-formal-ar.jpg", "img/thumbs/1-formal-en.jpg", "img/large/1-formal-ar.jpg", "img/large/1-formal-en.jpg"], ["2", "عصري", "img/thumbs/2-modern-ar.jpg", "img/thumbs/2-modern-en.jpg", "img/large/2-modern-ar.jpg", "img/large/2-modern-en.jpg"], ["3", "مبسّط", "img/thumbs/3-minimal-ar.jpg", "img/thumbs/3-minimal-en.jpg", "img/large/3-minimal-ar.jpg", "img/large/3-minimal-en.jpg"], ["4", "مختصر", "img/thumbs/4-short-ar.jpg", "img/thumbs/4-short-en.jpg", "img/large/4-short-ar.jpg", "img/large/4-short-en.jpg"], ["5", "رأس داكن", "img/thumbs/5-band-ar.jpg", "img/thumbs/5-band-en.jpg", "img/large/5-band-ar.jpg", "img/large/5-band-en.jpg"], ["6", "جانبي هادئ", "img/thumbs/6-soft-ar.jpg", "img/thumbs/6-soft-en.jpg", "img/large/6-soft-ar.jpg", "img/large/6-soft-en.jpg"], ["7", "أشرطة المهارات", "img/thumbs/7-bold-ar.jpg", "img/thumbs/7-bold-en.jpg", "img/large/7-bold-ar.jpg", "img/large/7-bold-en.jpg"], ["8", "أبيض بخط فاصل", "img/thumbs/8-clean-ar.jpg", "img/thumbs/8-clean-en.jpg", "img/large/8-clean-ar.jpg", "img/large/8-clean-en.jpg"], ["9", "خط زمني فاتح", "img/thumbs/9-timeline-ar.jpg", "img/thumbs/9-timeline-en.jpg", "img/large/9-timeline-ar.jpg", "img/large/9-timeline-en.jpg"], ["10", "خط زمني داكن", "img/thumbs/10-timeline-dark-ar.jpg", "img/thumbs/10-timeline-dark-en.jpg", "img/large/10-timeline-dark-ar.jpg", "img/large/10-timeline-dark-en.jpg"], ["11", "دوائر اللغات", "img/thumbs/11-isabella-ar.jpg", "img/thumbs/11-isabella-en.jpg", "img/large/11-isabella-ar.jpg", "img/large/11-isabella-en.jpg"], ["12", "صناديق", "img/thumbs/12-lucky-ar.jpg", "img/thumbs/12-lucky-en.jpg", "img/large/12-lucky-ar.jpg", "img/large/12-lucky-en.jpg"], ["13", "جانبي أزرق", "img/thumbs/13-mariana-ar.jpg", "img/thumbs/13-mariana-en.jpg", "img/large/13-mariana-ar.jpg", "img/large/13-mariana-en.jpg"]]; // [[num, name, arThumb, enThumb, arLarge, enLarge], ...]
 var EXAM = {"colors": [["", "لون القالب الأصلي"], ["#1F4E9A", "أزرق"], ["#1E2F5C", "كحلي"], ["#0F766E", "أخضر"], ["#A61C1C", "أحمر غامق"], ["#6D28D9", "بنفسجي"], ["#7B4A21", "بني"], ["#374151", "رصاصي"]], "tpls": [["مكتبة لايك", {"orig": ["img/exam/s/like-orig.webp", "img/exam/like-orig.webp"], "1F4E9A": ["img/exam/s/like-1F4E9A.webp", "img/exam/like-1F4E9A.webp"], "1E2F5C": ["img/exam/s/like-1E2F5C.webp", "img/exam/like-1E2F5C.webp"], "0F766E": ["img/exam/s/like-0F766E.webp", "img/exam/like-0F766E.webp"], "A61C1C": ["img/exam/s/like-A61C1C.webp", "img/exam/like-A61C1C.webp"], "6D28D9": ["img/exam/s/like-6D28D9.webp", "img/exam/like-6D28D9.webp"], "7B4A21": ["img/exam/s/like-7B4A21.webp", "img/exam/like-7B4A21.webp"], "374151": ["img/exam/s/like-374151.webp", "img/exam/like-374151.webp"]}], ["البنفسج", {"orig": ["img/exam/s/violet-orig.webp", "img/exam/violet-orig.webp"], "1F4E9A": ["img/exam/s/violet-1F4E9A.webp", "img/exam/violet-1F4E9A.webp"], "1E2F5C": ["img/exam/s/violet-1E2F5C.webp", "img/exam/violet-1E2F5C.webp"], "0F766E": ["img/exam/s/violet-0F766E.webp", "img/exam/violet-0F766E.webp"], "A61C1C": ["img/exam/s/violet-A61C1C.webp", "img/exam/violet-A61C1C.webp"], "6D28D9": ["img/exam/s/violet-6D28D9.webp", "img/exam/violet-6D28D9.webp"], "7B4A21": ["img/exam/s/violet-7B4A21.webp", "img/exam/violet-7B4A21.webp"], "374151": ["img/exam/s/violet-374151.webp", "img/exam/violet-374151.webp"]}], ["السماء", {"orig": ["img/exam/s/sky-orig.webp", "img/exam/sky-orig.webp"], "1F4E9A": ["img/exam/s/sky-1F4E9A.webp", "img/exam/sky-1F4E9A.webp"], "1E2F5C": ["img/exam/s/sky-1E2F5C.webp", "img/exam/sky-1E2F5C.webp"], "0F766E": ["img/exam/s/sky-0F766E.webp", "img/exam/sky-0F766E.webp"], "A61C1C": ["img/exam/s/sky-A61C1C.webp", "img/exam/sky-A61C1C.webp"], "6D28D9": ["img/exam/s/sky-6D28D9.webp", "img/exam/sky-6D28D9.webp"], "7B4A21": ["img/exam/s/sky-7B4A21.webp", "img/exam/sky-7B4A21.webp"], "374151": ["img/exam/s/sky-374151.webp", "img/exam/sky-374151.webp"]}], ["الزمرد", {"orig": ["img/exam/s/emerald-orig.webp", "img/exam/emerald-orig.webp"], "1F4E9A": ["img/exam/s/emerald-1F4E9A.webp", "img/exam/emerald-1F4E9A.webp"], "1E2F5C": ["img/exam/s/emerald-1E2F5C.webp", "img/exam/emerald-1E2F5C.webp"], "0F766E": ["img/exam/s/emerald-0F766E.webp", "img/exam/emerald-0F766E.webp"], "A61C1C": ["img/exam/s/emerald-A61C1C.webp", "img/exam/emerald-A61C1C.webp"], "6D28D9": ["img/exam/s/emerald-6D28D9.webp", "img/exam/emerald-6D28D9.webp"], "7B4A21": ["img/exam/s/emerald-7B4A21.webp", "img/exam/emerald-7B4A21.webp"], "374151": ["img/exam/s/emerald-374151.webp", "img/exam/emerald-374151.webp"]}], ["الرصاصي", {"orig": ["img/exam/s/gray-orig.webp", "img/exam/gray-orig.webp"], "1F4E9A": ["img/exam/s/gray-1F4E9A.webp", "img/exam/gray-1F4E9A.webp"], "1E2F5C": ["img/exam/s/gray-1E2F5C.webp", "img/exam/gray-1E2F5C.webp"], "0F766E": ["img/exam/s/gray-0F766E.webp", "img/exam/gray-0F766E.webp"], "A61C1C": ["img/exam/s/gray-A61C1C.webp", "img/exam/gray-A61C1C.webp"], "6D28D9": ["img/exam/s/gray-6D28D9.webp", "img/exam/gray-6D28D9.webp"], "7B4A21": ["img/exam/s/gray-7B4A21.webp", "img/exam/gray-7B4A21.webp"], "374151": ["img/exam/s/gray-374151.webp", "img/exam/gray-374151.webp"]}], ["الياقوت", {"orig": ["img/exam/s/sapphire-orig.webp", "img/exam/sapphire-orig.webp"], "1F4E9A": ["img/exam/s/sapphire-1F4E9A.webp", "img/exam/sapphire-1F4E9A.webp"], "1E2F5C": ["img/exam/s/sapphire-1E2F5C.webp", "img/exam/sapphire-1E2F5C.webp"], "0F766E": ["img/exam/s/sapphire-0F766E.webp", "img/exam/sapphire-0F766E.webp"], "A61C1C": ["img/exam/s/sapphire-A61C1C.webp", "img/exam/sapphire-A61C1C.webp"], "6D28D9": ["img/exam/s/sapphire-6D28D9.webp", "img/exam/sapphire-6D28D9.webp"], "7B4A21": ["img/exam/s/sapphire-7B4A21.webp", "img/exam/sapphire-7B4A21.webp"], "374151": ["img/exam/s/sapphire-374151.webp", "img/exam/sapphire-374151.webp"]}], ["الليل", {"orig": ["img/exam/s/night-orig.webp", "img/exam/night-orig.webp"], "1F4E9A": ["img/exam/s/night-1F4E9A.webp", "img/exam/night-1F4E9A.webp"], "1E2F5C": ["img/exam/s/night-1E2F5C.webp", "img/exam/night-1E2F5C.webp"], "0F766E": ["img/exam/s/night-0F766E.webp", "img/exam/night-0F766E.webp"], "A61C1C": ["img/exam/s/night-A61C1C.webp", "img/exam/night-A61C1C.webp"], "6D28D9": ["img/exam/s/night-6D28D9.webp", "img/exam/night-6D28D9.webp"], "7B4A21": ["img/exam/s/night-7B4A21.webp", "img/exam/night-7B4A21.webp"], "374151": ["img/exam/s/night-374151.webp", "img/exam/night-374151.webp"]}], ["الملكي", {"orig": ["img/exam/s/royal-orig.webp", "img/exam/royal-orig.webp"], "1F4E9A": ["img/exam/s/royal-1F4E9A.webp", "img/exam/royal-1F4E9A.webp"], "1E2F5C": ["img/exam/s/royal-1E2F5C.webp", "img/exam/royal-1E2F5C.webp"], "0F766E": ["img/exam/s/royal-0F766E.webp", "img/exam/royal-0F766E.webp"], "A61C1C": ["img/exam/s/royal-A61C1C.webp", "img/exam/royal-A61C1C.webp"], "6D28D9": ["img/exam/s/royal-6D28D9.webp", "img/exam/royal-6D28D9.webp"], "7B4A21": ["img/exam/s/royal-7B4A21.webp", "img/exam/royal-7B4A21.webp"], "374151": ["img/exam/s/royal-374151.webp", "img/exam/royal-374151.webp"]}]]}; // {colors: [[hex, name], ...], tpls: [[name, {orig: [small, large], RRGGBB: [...]}], ...]}
@@ -842,6 +850,12 @@ function rsDraw() {
   hdSteps('research', hdMissing('research', checkRs(d)));
   xSet('#rD', ct ? 'بقالب كليتك' : d.kind);
 }
+function buildPrices() {   // the price shows at the top of each form and again right above its send button
+  $('#cvPrice').textContent = 'سعر السيرة الذاتية: ' + money(SPRICES.cv);
+  $('#exPrice').textContent = 'سعر النموذج الواحد: ' + money(SPRICES.exam);
+  var top = {c: 'السعر: ' + money(SPRICES.cv), x: 'سعر النموذج: ' + money(SPRICES.exam), r: 'البحث من ' + RPRICES.normal[1].toLocaleString('en-US') + ' دينار، والغلاف ' + RPRICES.cover.toLocaleString('en-US')};
+  for (var k in top) $('#' + k + 'P').appendChild(el('b', {'class': 'xpr'}, top[k]));
+}
 function pickRc(n) { document.querySelectorAll('[data-radio=r_color] .opt').forEach(function (b) { if (b.textContent === n) b.click(); }); }
 function buildRsHead() {
   newHead('research', 'غلاف بحثك يُكتب أمامك', 'اكتب بيانات بحثك، وشاهد الغلاف وهو يكتمل باللون الذي تختاره.');
@@ -1122,6 +1136,7 @@ buildEx();
 buildCvHead();
 buildRsHead();
 buildHead();
+buildPrices();
 buildHome();
 go(page());
 </script>
